@@ -25,7 +25,8 @@ function handleRequest(e) {
       output = { status: "API Ativa - Loja do Berne" };
     }
   } catch (err) {
-    output = { success: false, message: err.toString() };
+    console.error(err); // detalhes ficam só no log de execuções, não vão para quem chama a API
+    output = { success: false, message: "Erro interno no servidor." };
   }
   
   return ContentService.createTextOutput(JSON.stringify(output))
