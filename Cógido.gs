@@ -65,7 +65,6 @@ function getCatalogData() {
     var statusVal = colStatus !== -1 ? String(row[colStatus] || "").trim() : "";
     var vendido = statusVal.toUpperCase() === "VENDIDO" || desc.includes("[VENDIDO]");
     
-    // O backend agora envia apenas a string crua. O front-end processará as imagens.
     var rawLinks = String(row[colLink] || "");
 
     items.push({
@@ -74,6 +73,7 @@ function getCatalogData() {
       nome: nome,
       descricao: desc.replace("[VENDIDO]", "").trim(),
       preco: row[colPreco],
+      links: parseDriveLinks(rawLinks),
       linkRaw: rawLinks,
       arquivo: row[colArquivo],
       status: vendido ? "VENDIDO" : ""
@@ -81,6 +81,19 @@ function getCatalogData() {
   }
   
   return items;
+}
+
+// Converte links do Drive (separados por vírgula, barra ou quebra de linha) em URLs diretas de imagem.
+// Reconstruído a partir do comportamento da API publicada; formatos vistos: /file/d/ID/view e URLs lh3 já prontas.
+function parseDriveLinks(raw) {
+  var out = [];
+  String(raw || "").split(/[,\s]+/).forEach(function(part) {
+    part = part.trim();
+    if (!part) return;
+    var m = part.match(/\/d\/([A-Za-z0-9_-]+)/) || part.match(/[?&]id=([A-Za-z0-9_-]+)/);
+    if (m) out.push("https://lh3.googleusercontent.com/d/" + m[1]);
+  });
+  return out;
 }
 
 function saveBatchData(password, items) {
