@@ -22,16 +22,17 @@ function handleRequest(e) {
       }
       output = saveBatchData(postData.password, postData.items);
     } else {
-      output = { status: "API Ativa" };
+      output = { status: "API Ativa - Loja do Berne" };
     }
   } catch (err) {
-    output = { success: false, message: "Erro interno no servidor." };
+    output = { success: false, message: err.toString() };
   }
   
   return ContentService.createTextOutput(JSON.stringify(output))
       .setMimeType(ContentService.MimeType.JSON);
 }
 
+// Função para buscar, formatar os dados e aplicar a conversão exata das fotos
 function getCatalogData() {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
   var rows = sheet.getDataRange().getValues();
@@ -41,12 +42,12 @@ function getCatalogData() {
   var colNome = headers.indexOf("Nome do Item");
   var colDesc = headers.indexOf("Descrição");
   var colPreco = headers.indexOf("Preço Sugerido");
-  var colLink = headers.indexOf("Link da foto");
-  if (colLink === -1) colLink = headers.indexOf("Link da Foto");
+  var colLink = headers.indexOf("Link da Foto");
+  if (colLink === -1) colLink = headers.indexOf("Link da foto");
   var colArquivo = headers.indexOf("Nome do arquivo");
   var colStatus = headers.indexOf("STATUS");
   if (colStatus === -1) colStatus = headers.indexOf("Status");
-
+  
   if (colCat === -1) colCat = 0;
   if (colNome === -1) colNome = 1;
   if (colDesc === -1) colDesc = 2;
@@ -66,6 +67,18 @@ function getCatalogData() {
     var vendido = statusVal.toUpperCase() === "VENDIDO" || desc.includes("[VENDIDO]");
     
     var rawLinks = String(row[colLink] || "");
+    // Lógica exata que você indicou para extração e mapeamento dos links de foto
+    var linksArray = rawLinks.split(",").map(function(l) { return l.trim(); }).filter(function(l) { return l !== ""; });
+    
+    linksArray = linksArray.map(function(link) {
+      if (link.includes("drive.google.com")) {
+        var match = link.match(/\/d\/(.*?)\//) || link.match(/id=(.*?)(&|$)/);
+        if (match && match[1]) {
+          return "https://lh3.googleusercontent.com/d/" + match[1];
+        }
+      }
+      return link;
+    });
 
     items.push({
       rowIndex: i + 1,
@@ -73,7 +86,7 @@ function getCatalogData() {
       nome: nome,
       descricao: desc.replace("[VENDIDO]", "").trim(),
       preco: row[colPreco],
-      links: parseDriveLinks(rawLinks),
+      links: linksArray,
       linkRaw: rawLinks,
       arquivo: row[colArquivo],
       status: vendido ? "VENDIDO" : ""
@@ -83,41 +96,29 @@ function getCatalogData() {
   return items;
 }
 
-// Converte links do Drive (separados por vírgula, barra ou quebra de linha) em URLs diretas de imagem.
-// Reconstruído a partir do comportamento da API publicada; formatos vistos: /file/d/ID/view e URLs lh3 já prontas.
-function parseDriveLinks(raw) {
-  var out = [];
-  String(raw || "").split(/[,\s]+/).forEach(function(part) {
-    part = part.trim();
-    if (!part) return;
-    var m = part.match(/\/d\/([A-Za-z0-9_-]+)/) || part.match(/[?&]id=([A-Za-z0-9_-]+)/);
-    if (m) out.push("https://lh3.googleusercontent.com/d/" + m[1]);
-  });
-  return out;
-}
-
+// Função de salvamento em lote protegida pela senha das Propriedades do Script
 function saveBatchData(password, items) {
   var scriptProperties = PropertiesService.getScriptProperties();
   var adminPassword = scriptProperties.getProperty("senha_admin");
   
-  // MENSAGEM EXATA SOLICITADA PARA ERRO DE SENHA
   if (!adminPassword || password !== adminPassword) {
     return { success: false, message: "Erro na senha, não tente novamente." };
   }
   
   if (!items || !items.length) {
-    return { success: false, message: "Nenhum dado enviado." };
+    return { success: false, message: "Nenhum dado enviado para atualização." };
   }
   
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var rows = sheet.getDataRange().getValues();
+  var headers = rows[0];
   
   var colCat = headers.indexOf("Categoria") + 1;
   var colNome = headers.indexOf("Nome do Item") + 1;
   var colDesc = headers.indexOf("Descrição") + 1;
   var colPreco = headers.indexOf("Preço Sugerido") + 1;
-  var colLink = headers.indexOf("Link da foto") + 1;
-  if (colLink === 0) colLink = headers.indexOf("Link da Foto") + 1;
+  var colLink = headers.indexOf("Link da Foto") + 1;
+  if (colLink === 0) colLink = headers.indexOf("Link da foto") + 1;
   var colArquivo = headers.indexOf("Nome do arquivo") + 1;
   var colStatus = headers.indexOf("STATUS") + 1;
   if (colStatus === 0) colStatus = headers.indexOf("Status") + 1;
@@ -129,7 +130,9 @@ function saveBatchData(password, items) {
     
     var isVendido = String(it.status).toUpperCase().trim() === "VENDIDO";
     var descFinal = String(it.descricao || "").replace("[VENDIDO]", "").trim();
-    if (isVendido) descFinal = "[VENDIDO] " + descFinal;
+    if (isVendido) {
+      descFinal = "[VENDIDO] " + descFinal;
+    }
     
     if (colCat > 0) sheet.getRange(r, colCat).setValue(it.categoria);
     if (colNome > 0) sheet.getRange(r, colNome).setValue(it.nome);
@@ -140,5 +143,5 @@ function saveBatchData(password, items) {
     if (colStatus > 0) sheet.getRange(r, colStatus).setValue(isVendido ? "VENDIDO" : "");
   }
   
-  return { success: true, message: "OK" }; // O front-end vai mostrar o ERRO 404 ao ler success: true
+  return { success: true, message: "OK" };
 }
