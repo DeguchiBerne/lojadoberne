@@ -110,6 +110,11 @@
     <script>
         const API_URL = "https://script.google.com/macros/s/AKfycbwv8m5xK7gjdRR6ZWyxqUBrz0fYYLn0pBvTbAjweUuDQl5y7qfk0vZltXQEgTLFUi-unA/exec";
         
+        // Miniatura local (SVG embutido): sem depender de serviço externo de placeholder
+        const semFoto = txt => 'data:image/svg+xml,' + encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44"><rect width="100%" height="100%" fill="#ccc"/>` +
+            `<text x="50%" y="55%" fill="#555" font-family="monospace" font-size="10" text-anchor="middle">${txt}</text></svg>`);
+
         let rawItems = [];
         let filteredItems = [];
         let currentPage = 1;
@@ -155,12 +160,12 @@
                     if (res) return res;
                 }
             }
-            return 'https://via.placeholder.com/44x44?text=Sem+Foto';
+            return semFoto('SEM FOTO');
         }
 
         // Funções para ampliação da foto flutuante estilo Win98
         function showAdminPreview(e, url) {
-            if (!url || url.includes('placeholder')) return;
+            if (!url || url.startsWith('data:')) return; // sem preview para o fallback local
             const box = document.getElementById('admin-hover-preview-box');
             const img = document.getElementById('admin-hover-preview-img');
             img.src = url;
@@ -299,7 +304,7 @@
                                  onmouseenter="showAdminPreview(event, '${photoUrl}')"
                                  onmousemove="moveAdminPreview(event)"
                                  onmouseleave="hideAdminPreview()"
-                                 onerror="this.onerror=null; this.src='https://via.placeholder.com/42x42?text=Erro'">
+                                 onerror="this.onerror=null; this.src=semFoto('ERRO')">
                         </div>
                     </td>
                     <td>
