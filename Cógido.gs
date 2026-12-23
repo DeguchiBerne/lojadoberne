@@ -97,14 +97,61 @@ function getCatalogData() {
   return items;
 }
 
+// Limite de tentativas de senha. O Apps Script não expõe o IP de quem chama, então o limite é GLOBAL:
+// MAX_FALHAS erros dentro de JANELA_MS bloqueiam TODAS as tentativas (inclusive a senha certa) por JANELA_MS.
+// Consequência: qualquer pessoa pode travar o painel de propósito; para destravar, rode liberarBloqueio().
+var MAX_FALHAS = 5;
+var JANELA_MS = 15 * 60 * 1000;
+
+// Confere a senha respeitando o limite. Retorna null se ok, ou o objeto de erro a devolver.
+function verificarSenhaComLimite(password) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000); // serializa as tentativas; sem isso, requisições paralelas furariam a contagem
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var agora = Date.now();
+
+    if (agora < Number(props.getProperty("bloqueado_ate") || 0)) {
+      return { success: false, message: "Muitas tentativas. Tente novamente mais tarde." };
+    }
+
+    var adminPassword = props.getProperty("senha_admin");
+    if (adminPassword && password === adminPassword) {
+      props.deleteProperty("falhas");
+      props.deleteProperty("falhas_desde");
+      return null;
+    }
+
+    // Falha: a contagem recomeça se a primeira falha for mais antiga que a janela
+    var desde = Number(props.getProperty("falhas_desde") || 0);
+    var falhas = (agora - desde > JANELA_MS) ? 1 : Number(props.getProperty("falhas") || 0) + 1;
+    if (falhas === 1) props.setProperty("falhas_desde", String(agora));
+
+    if (falhas >= MAX_FALHAS) {
+      props.setProperty("bloqueado_ate", String(agora + JANELA_MS));
+      props.deleteProperty("falhas");
+      props.deleteProperty("falhas_desde");
+    } else {
+      props.setProperty("falhas", String(falhas));
+    }
+    return { success: false, message: "Erro na senha, não tente novamente." };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Rode manualmente no editor para encerrar um bloqueio.
+function liberarBloqueio() {
+  var props = PropertiesService.getScriptProperties();
+  props.deleteProperty("bloqueado_ate");
+  props.deleteProperty("falhas");
+  props.deleteProperty("falhas_desde");
+}
+
 // Função de salvamento em lote protegida pela senha das Propriedades do Script
 function saveBatchData(password, items) {
-  var scriptProperties = PropertiesService.getScriptProperties();
-  var adminPassword = scriptProperties.getProperty("senha_admin");
-  
-  if (!adminPassword || password !== adminPassword) {
-    return { success: false, message: "Erro na senha, não tente novamente." };
-  }
+  var erroSenha = verificarSenhaComLimite(password);
+  if (erroSenha) return erroSenha;
   
   if (!items || !items.length) {
     return { success: false, message: "Nenhum dado enviado para atualização." };
