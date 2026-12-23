@@ -33,7 +33,7 @@ body.theme-neon {
     --card-bg: #1e1e3f;
     --cat-bg: rgba(0,0,0,0.5);
     --cat-border: 1px solid #00ffcc;
-    --btn-bg: #ff007f;
+    --btn-bg: #e0006f; /* rosa levemente mais escuro: texto branco passa a ter contraste 4.5:1 */
     --btn-border: 2px solid #00ffcc;
     --btn-border-c: #00ffcc;
 }
@@ -70,7 +70,9 @@ body {
 .theme-neon .content-area { padding: 0; border: none; background: transparent; }
 
 /* Marquee */
-.marquee-box { padding: 4px; margin-bottom: 15px; font-weight: bold; font-size: 12px; }
+.marquee-box { padding: 4px; margin-bottom: 15px; font-weight: bold; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+.marquee-box marquee { flex: 1; min-width: 0; }
+.marquee-toggle { flex: none; cursor: pointer; font-size: 11px; padding: 1px 6px; background: #c0c0c0; color: #000; border: 1px solid #000; }
 .theme-win98 .marquee-box { background-color: #ffffcc; border: 1px solid #999; color: #990000; }
 .theme-neon .marquee-box { background-color: #1e1e3f; border: 1px solid #00ffcc; color: #ffee00; }
 
@@ -159,6 +161,7 @@ h1 {
     border: var(--cat-border);
 }
 .cat-checkbox-btn {
+    font-family: inherit; /* agora é <button> */
     padding: 6px 12px;
     font-size: 11px;
     font-weight: bold;
@@ -386,7 +389,7 @@ h1 {
     font-weight: bold;
     font-size: 13px;
 }
-.theme-neon .modal-titlebar { background: #ff007f; }
+.theme-neon .modal-titlebar { background: #e0006f; }
 .close-modal-btn {
     background: #c0c0c0;
     color: #000;
@@ -447,7 +450,7 @@ h1 {
 
 .fc-header { padding: 8px 12px; font-weight: bold; font-size: 12px; display: flex; justify-content: space-between; cursor: pointer; }
 .theme-win98 .fc-header { background: #000080; color: #fff; }
-.theme-neon .fc-header { background: #ff007f; color: #fff; border-bottom: 2px solid #00ffff; }
+.theme-neon .fc-header { background: #e0006f; color: #fff; border-bottom: 2px solid #00ffff; }
 
 .fc-body { padding: 8px; max-height: 200px; overflow-y: auto; font-size: 11px; }
 .theme-win98 .fc-body { background: #fff; color: #000; border: 2px inset #dfdfdf; margin: 4px; }
@@ -462,7 +465,7 @@ h1 {
     gap: 6px;
 }
 .fc-item-remove {
-    background: #ff4d4d;
+    background: #c62828;
     color: white;
     border: 1px solid #800000;
     font-weight: bold;
@@ -471,16 +474,29 @@ h1 {
     padding: 1px 5px;
     line-height: 1;
 }
-.fc-item-remove:hover { background: #cc0000; }
+.fc-item-remove:hover { background: #8b0000; }
 
 .fc-footer { padding: 10px; text-align: center; }
 .theme-win98 .fc-footer { border-top: 2px solid #dfdfdf; color: #000;}
 .theme-neon .fc-footer { border-top: 2px solid #00ffff; color: #00ffcc; }
 
 .wpp-btn { display: block; width: 100%; padding: 8px; font-weight: bold; font-size: 12px; cursor: pointer; text-decoration: none; margin-top: 8px; box-sizing: border-box; }
-.theme-win98 .wpp-btn { background: #25d366; color: white; border: 2px solid; border-color: #fff #075e54 #075e54 #fff; }
-.theme-neon .wpp-btn { background: #25d366; color: #fff; border: 2px solid #fff; }
+/* texto preto: branco sobre #25d366 tem contraste ~2:1 */
+.theme-win98 .wpp-btn { background: #25d366; color: #000; border: 2px solid; border-color: #fff #075e54 #075e54 #fff; }
+.theme-neon .wpp-btn { background: #25d366; color: #000; border: 2px solid #fff; }
 .wpp-btn.disabled { opacity: 0.5; pointer-events: none; }
+
+/* Acessibilidade */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.skip-link { position: absolute; left: 8px; top: -60px; z-index: 5000; background: #000; color: #fff; padding: 8px 12px; font-weight: bold; }
+.skip-link:focus { top: 8px; }
+/* Anel duplo (preto + branco): visível sobre fundo claro ou escuro, nos dois temas */
+:focus-visible { outline: 2px solid #000; outline-offset: 0; box-shadow: 0 0 0 4px #fff !important; }
+#main:focus-visible { outline: none; box-shadow: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    .card, .floating-cart, body { transition: none; }
+    .card:hover { transform: none !important; }
+}
 
 /* Admin Toolbar e Tabela */
 .admin-toolbar {

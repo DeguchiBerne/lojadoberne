@@ -3,21 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>:: Loja do Berne - Catálogo Retrô ::</title>
+    <title>Loja do Berne - Relíquias Geek, Anos 80 e 90 e Colecionáveis | Curitiba/PR</title>
+    <meta name="description" content="Catálogo da Loja do Berne: relíquias geek, action figures, HQs, livros, pins e outros colecionáveis dos anos 80 e 90. Monte sua lista e envie a proposta pelo WhatsApp. Curitiba/PR.">
+    <meta name="theme-color" content="#008080">
+    <link rel="canonical" href="https://deguchiberne.github.io/lojadoberne/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:site_name" content="Loja do Berne">
+    <meta property="og:title" content="Loja do Berne - Relíquias Geek, Anos 80 e 90 e Colecionáveis">
+    <meta property="og:description" content="Relíquias geek, action figures, HQs, livros, pins e colecionáveis. Escolha seus itens e envie a proposta pelo WhatsApp.">
+    <meta property="og:url" content="https://deguchiberne.github.io/lojadoberne/">
+    <meta property="og:image" content="https://deguchiberne.github.io/lojadoberne/favicon.jpg">
+    <meta name="twitter:card" content="summary">
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="favicon.jpg">
+    <link rel="icon" type="image/jpeg" href="favicon.jpg">
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="theme-win98" id="body-tag">
 
+    <a class="skip-link" href="#main">Pular para o catálogo</a>
+    <div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
+
     <div class="window-frame">
         <div class="titlebar">
             <span>[EXE] Loja_do_Berne_Catálogo.exe</span>
-            <span>[_][O][X]</span>
+            <span aria-hidden="true">[_][O][X]</span>
         </div>
-        <div class="content-area">
-            
+        <main class="content-area" id="main" tabindex="-1">
+
             <div class="marquee-box">
+                <button type="button" class="marquee-toggle" id="marquee-toggle" aria-label="Pausar texto animado">⏸</button>
                 <marquee scrollamount="4">Bem-vindo à Loja do Berne! Clique em qualquer item para ver fotos detalhadas. Monte seu carrinho e envie para o WhatsApp!</marquee>
             </div>
 
@@ -25,7 +40,7 @@
                 <div class="brand-wrapper">
                     <h1>LOJA DO BERNE</h1>
                     <div class="counter-badge">
-                        VISITAS<a href="admin.html" class="secret-colon" title="...">:</a> <span id="visitor-count">000000</span>
+                        VISITAS<a href="admin.html" class="secret-colon" title="..." tabindex="-1" aria-hidden="true" rel="nofollow">:</a> <span id="visitor-count">000000</span>
                     </div>
                 </div>
                 <div class="controls">
@@ -33,32 +48,34 @@
                 </div>
             </header>
 
-            <div class="section-title">📂 Categorias</div>
-            <div class="cat-guide" id="category-guide"></div>
+            <h2 class="section-title">📂 Categorias</h2>
+            <div class="cat-guide" id="category-guide" role="group" aria-label="Filtrar por categoria"></div>
 
             <!-- Destaques iniciais (visíveis apenas quando nenhum botão de filtro está selecionado) -->
             <div id="home-featured-section">
-                <div class="section-title">⭐ Destaques</div>
+                <h2 class="section-title">⭐ Destaques</h2>
                 <div class="grid" id="featured-grid"></div>
             </div>
 
             <!-- Catálogo Geral Paginado (visível ao clicar em TODOS ou em categorias específicas) -->
-            <div class="section-title" id="main-catalog-title" style="display: none;">📦 Catálogo</div>
+            <h2 class="section-title" id="main-catalog-title" style="display: none;">📦 Catálogo</h2>
             <div class="grid" id="catalog-grid" style="display: none;">
                 <p style="text-align: center; grid-column: 1 / -1;">Carregando banco de dados...</p>
             </div>
 
-            <div class="pagination" id="pagination-controls" style="display: none;"></div>
+            <nav class="pagination" id="pagination-controls" style="display: none;" aria-label="Paginação do catálogo"></nav>
 
-        </div>
+            <noscript><p>Este catálogo precisa de JavaScript para carregar os itens. Ative o JavaScript no navegador ou fale com a loja pelo WhatsApp.</p></noscript>
+
+        </main>
     </div>
 
     <!-- Modal com Galeria Ampliada em 20% e clique fora para fechar -->
     <div class="modal-overlay" id="product-modal" onclick="if(event.target === this) closeModal()">
-        <div class="modal-window" style="max-width: 850px;">
+        <div class="modal-window" style="max-width: 850px;" role="dialog" aria-modal="true" aria-labelledby="modal-item-title">
             <div class="modal-titlebar">
                 <span id="modal-item-title">Detalhes do Item</span>
-                <button class="close-modal-btn" onclick="closeModal()">X</button>
+                <button class="close-modal-btn" onclick="closeModal()" aria-label="Fechar">X</button>
             </div>
             <div class="modal-body">
                 <div class="gallery-main-box">
@@ -78,16 +95,18 @@
 
     <!-- Carrinho Flutuante -->
     <div class="floating-cart minimized" id="floating-cart">
-        <div class="fc-header" onclick="toggleCartMinimize()">
+        <div class="fc-header" onclick="toggleCartMinimize()" role="button" tabindex="0" aria-expanded="false" aria-controls="fc-items-list"
+             onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleCartMinimize(); }">
             <span id="fc-title">🛒 Carrinho (0) - R$ 0,00</span>
             <span id="fc-toggle-icon">▲ Subir</span>
         </div>
-        <div class="fc-body" id="fc-items-list">
-            <div style="text-align: center; color: #777;">Carrinho vazio.</div>
+        <!-- inert enquanto minimizado: o conteúdo está fora da tela e não deve receber foco -->
+        <div class="fc-body" id="fc-items-list" inert>
+            <div style="text-align: center; color: #595959;">Carrinho vazio.</div>
         </div>
-        <div class="fc-footer">
+        <div class="fc-footer" inert>
             <div style="font-weight: bold; font-size: 14px;">Total: <span id="fc-total">R$ 0,00</span></div>
-            <a href="#" id="wpp-btn" class="wpp-btn disabled" onclick="enviarCarrinhoWhatsApp(event)">
+            <a href="#" id="wpp-btn" class="wpp-btn disabled" aria-disabled="true" onclick="enviarCarrinhoWhatsApp(event)">
                 💬 Enviar Carrinho pro WhatsApp
             </a>
         </div>
@@ -105,6 +124,11 @@
         let currentPage = 1;
         const ITEMS_PER_PAGE = 12;
         let isCartMinimized = true;
+        let lastFocus = null; // elemento a refocar ao fechar o modal
+        let lastRow = null;   // plano B: a grade é redesenhada ao mexer no carrinho, então o elemento acima pode sumir
+
+        // Anuncia mudanças (filtro, carrinho) para leitores de tela
+        const announce = msg => { document.getElementById('sr-status').textContent = msg; };
 
         // Escapa texto vindo da planilha antes de entrar em innerHTML (nomes têm aspas, & e apóstrofos)
         const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -126,6 +150,18 @@
             }
             document.getElementById('visitor-count').innerText = String(visitas).padStart(6, '0');
 
+            // Texto animado: pausável (WCAG 2.2.2) e parado para quem prefere menos movimento
+            const mq = document.querySelector('marquee');
+            const mqBtn = document.getElementById('marquee-toggle');
+            let rodando = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const syncMarquee = () => {
+                if (mq && mq.stop) rodando ? mq.start() : mq.stop();
+                mqBtn.textContent = rodando ? '⏸' : '▶';
+                mqBtn.setAttribute('aria-label', rodando ? 'Pausar texto animado' : 'Retomar texto animado');
+            };
+            mqBtn.onclick = () => { rodando = !rodando; syncMarquee(); };
+            syncMarquee();
+
             fetch(API_URL + "?action=getData")
                 .then(r => r.json())
                 .then(items => {
@@ -135,14 +171,30 @@
                     showInitialFeaturedState();
                 })
                 .catch(() => {
-                    document.getElementById('featured-grid').innerHTML = '<p style="color:red; text-align:center;">Falha de conexão com o servidor.</p>';
+                    document.getElementById('featured-grid').innerHTML = '<p role="alert" style="color:#c00000; text-align:center;">Falha de conexão com o servidor.</p>';
                 });
         };
 
         // Fecha também ao pressionar a tecla ESC
         window.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') closeModal();
+
+            // Mantém o Tab dentro do modal enquanto ele está aberto
+            if (e.key === 'Tab') {
+                const modal = document.getElementById('product-modal');
+                if (modal.style.display !== 'flex') return;
+                const f = [...modal.querySelectorAll('button, [tabindex="0"]')].filter(x => !x.disabled);
+                const first = f[0], last = f[f.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            }
         });
+
+        // Reflete o estado dos botões de categoria para leitores de tela
+        function syncPressed() {
+            document.querySelectorAll('.cat-checkbox-btn').forEach(b =>
+                b.setAttribute('aria-pressed', b.classList.contains('selected')));
+        }
 
         function initFeaturedItems(items) {
             if (featuredItems.length === 0) {
@@ -173,6 +225,7 @@
                 }
             });
 
+            syncPressed();
             document.getElementById('home-featured-section').style.display = 'block';
             document.getElementById('main-catalog-title').style.display = 'none';
             document.getElementById('catalog-grid').style.display = 'none';
@@ -185,7 +238,8 @@
             const guide = document.getElementById('category-guide');
             guide.innerHTML = '';
             
-            const btnAll = document.createElement('div');
+            const btnAll = document.createElement('button');
+            btnAll.type = 'button';
             btnAll.className = 'cat-checkbox-btn';
             btnAll.id = 'cat-all-btn';
             btnAll.innerText = '[ TODOS OS ITENS ]';
@@ -194,7 +248,8 @@
 
             const categories = [...new Set(items.map(i => i.categoria || 'Geral'))].sort();
             categories.forEach(cat => {
-                const btn = document.createElement('div');
+                const btn = document.createElement('button');
+                btn.type = 'button';
                 btn.className = 'cat-checkbox-btn';
                 btn.dataset.cat = cat;
                 btn.innerText = `+ ${cat}`;
@@ -276,6 +331,9 @@
                 return;
             }
 
+            syncPressed();
+            announce(`${filtered.length} ${filtered.length === 1 ? 'item' : 'itens'} no catálogo.`);
+
             const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE) || 1;
             if (currentPage > totalPages) currentPage = 1;
 
@@ -303,6 +361,8 @@
                 const btn = document.createElement('button');
                 btn.className = `page-btn ${p === currentPage ? 'active' : ''}`;
                 btn.innerText = p;
+                btn.setAttribute('aria-label', `Página ${p}`);
+                if (p === currentPage) btn.setAttribute('aria-current', 'page');
                 btn.onclick = () => {
                     currentPage = p;
                     renderCurrentCatalog();
@@ -342,10 +402,10 @@
             let inCart = cart.some(c => c.rowIndex === item.rowIndex);
 
             let btnHtml = item.status === "VENDIDO"
-                ? `<button class="cart-btn disabled" disabled>Indisponível</button>`
-                : (inCart 
-                    ? `<button class="cart-btn added" onclick="event.stopPropagation(); toggleCart(${item.rowIndex})">✓ No Carrinho</button>` 
-                    : `<button class="cart-btn" onclick="event.stopPropagation(); toggleCart(${item.rowIndex})">🛒 Adicionar ao Carrinho</button>`);
+                ? `<button class="cart-btn disabled" disabled aria-label="${esc(item.nome)}: indisponível">Indisponível</button>`
+                : (inCart
+                    ? `<button class="cart-btn added" aria-label="Remover ${esc(item.nome)} do carrinho" onclick="event.stopPropagation(); toggleCart(${item.rowIndex})">✓ No Carrinho</button>`
+                    : `<button class="cart-btn" aria-label="Adicionar ${esc(item.nome)} ao carrinho" onclick="event.stopPropagation(); toggleCart(${item.rowIndex})">🛒 Adicionar ao Carrinho</button>`);
 
             card.innerHTML = `
                 <div class="img-box">
@@ -363,11 +423,22 @@
                     ${btnHtml}
                 </div>
             `;
+            // O card inteiro abre o modal com o mouse; para o teclado, a área da foto vira um botão
+            const box = card.querySelector('.img-box');
+            box.tabIndex = 0;
+            box.dataset.row = item.rowIndex;
+            box.setAttribute('role', 'button');
+            box.setAttribute('aria-label', `Ver fotos e detalhes: ${item.nome}`);
+            box.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(item); }
+            });
             return card;
         }
 
         function openModal(item) {
             const modal = document.getElementById('product-modal');
+            const wasOpen = modal.style.display === 'flex'; // openModal também é chamado para re-renderizar
+            if (!wasOpen) { lastFocus = document.activeElement; lastRow = item.rowIndex; }
             document.getElementById('modal-item-title').innerText = `Visualizador: ${item.nome}`;
             document.getElementById('modal-item-name').innerText = item.nome;
             document.getElementById('modal-item-cat').innerText = item.categoria || 'Geral';
@@ -380,18 +451,26 @@
 
             const photos = getItemPhotosList(item);
             mainImg.src = photos[0];
+            mainImg.alt = `Foto ampliada de ${item.nome}`;
             mainImg.onerror = function() { this.onerror=null; this.src = semFoto('ERRO'); };
 
             photos.forEach((link, idx) => {
                 const thumb = document.createElement('img');
                 thumb.className = `gallery-thumb ${idx === 0 ? 'active' : ''}`;
                 thumb.src = link;
+                thumb.alt = '';
+                thumb.tabIndex = 0;
+                thumb.setAttribute('role', 'button');
+                thumb.setAttribute('aria-label', `Mostrar foto ${idx + 1} de ${photos.length}`);
                 thumb.onerror = function() { this.onerror=null; this.src = semFoto('ERRO'); };
                 thumb.onclick = () => {
                     mainImg.src = link;
                     document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
                     thumb.classList.add('active');
                 };
+                thumb.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); thumb.click(); }
+                });
                 thumbsContainer.appendChild(thumb);
             });
 
@@ -411,10 +490,17 @@
             }
 
             modal.style.display = 'flex';
+            if (!wasOpen) modal.querySelector('.close-modal-btn').focus();
         }
 
         function closeModal() {
-            document.getElementById('product-modal').style.display = 'none';
+            const modal = document.getElementById('product-modal');
+            if (modal.style.display !== 'flex') return;
+            modal.style.display = 'none';
+            const alvo = (lastFocus && document.body.contains(lastFocus))
+                ? lastFocus
+                : document.querySelector(`.img-box[data-row="${lastRow}"]`);
+            if (alvo) alvo.focus();
         }
 
         function toggleCart(rowIndex) {
@@ -459,6 +545,8 @@
 
             titleEl.innerText = `🛒 Carrinho (${cart.length}) - R$ ${totalFmt}`;
             totalEl.innerText = `R$ ${totalFmt}`;
+            wppBtn.setAttribute('aria-disabled', String(cart.length === 0));
+            announce(`Carrinho: ${cart.length} ${cart.length === 1 ? 'item' : 'itens'}, total R$ ${totalFmt}.`);
 
             if (cart.length === 0) {
                 container.innerHTML = `<div style="text-align:center; padding:10px;">Carrinho vazio.</div>`;
@@ -470,7 +558,7 @@
             cart.forEach(item => {
                 html += `
                     <div class="fc-item">
-                        <button class="fc-item-remove" onclick="removerDoCarrinho(${item.rowIndex})" title="Remover item">X</button>
+                        <button class="fc-item-remove" onclick="removerDoCarrinho(${item.rowIndex})" title="Remover item" aria-label="Remover ${esc(item.nome)} do carrinho">X</button>
                         <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:170px;">${esc(item.nome)}</span>
                         <span style="font-weight:bold;">R$ ${Number(item.preco).toFixed(2).replace('.', ',')}</span>
                     </div>`;
@@ -484,6 +572,10 @@
             const iconEl = document.getElementById('fc-toggle-icon');
             isCartMinimized = !isCartMinimized;
             cartEl.classList.toggle('minimized', isCartMinimized);
+            cartEl.querySelector('.fc-header').setAttribute('aria-expanded', String(!isCartMinimized));
+            // Minimizado = fora da tela: tira o conteúdo da ordem de foco
+            cartEl.querySelector('.fc-body').inert = isCartMinimized;
+            cartEl.querySelector('.fc-footer').inert = isCartMinimized;
             iconEl.innerText = isCartMinimized ? "▲ Subir" : "▼ Descer";
         }
 
