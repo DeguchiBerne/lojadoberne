@@ -134,5 +134,5 @@ const FALAS = {
         if (visto || escondido() || !balao.hidden || document.getElementById('product-modal').style.display === 'flex') return;
         lembrar('berninhoVisto', '1');
         falar(FALAS.ola, [['Quero ajuda', menu], ['Agora não', calar]]);
-    }, 2500);
+    }, 3400);
 })();
