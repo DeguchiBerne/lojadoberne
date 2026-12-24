@@ -25,7 +25,7 @@
     <meta name="apple-mobile-web-app-title" content="Loja do Berne">
     <link rel="stylesheet" href="style.css?v=2">
     <link rel="stylesheet" href="berninho.css?v=2">
-    <link rel="stylesheet" href="loja.css?v=4">
+    <link rel="stylesheet" href="loja.css?v=5">
     <link rel="stylesheet" href="locadora.css?v=1">
     <link rel="stylesheet" href="janela.css?v=1">
 </head>
@@ -68,6 +68,7 @@
 
             <!-- Destaques iniciais (visíveis apenas quando nenhum botão de filtro está selecionado) -->
             <div id="home-featured-section">
+                <section id="achado-semana" class="achado" aria-labelledby="achado-sel" hidden></section>
                 <h2 class="section-title">⭐ Destaques</h2>
                 <div class="grid" id="featured-grid"></div>
             </div>
@@ -244,9 +245,46 @@
                 b.setAttribute('aria-pressed', b.classList.contains('selected')));
         }
 
+        // Achado da semana: um item por semana, igual para todo mundo (sem mexer na planilha); só itens à venda e com foto
+        let achadoItem = null;
+        function escolherAchado(items) {
+            const d = new Date(), sem = Math.floor((d - new Date(d.getFullYear(), 0, 1)) / 604800000);
+            const lista = items.filter(i => i.status !== "VENDIDO" && !getItemPhotosList(i)[0].startsWith('data:')).sort((a, b) => a.rowIndex - b.rowIndex);
+            return lista.length ? lista[((d.getFullYear() * 53 + sem) * 7919) % lista.length] : null;
+        }
+        function renderAchado() {
+            const box = document.getElementById('achado-semana');
+            const item = achadoItem;
+            if (!item) { box.hidden = true; return; }
+            const cat = item.categoria || 'Geral';
+            const preco = item.preco ? Number(item.preco).toFixed(2).replace('.', ',') : '0,00';
+            const noCarrinho = cart.some(c => c.rowIndex === item.rowIndex);
+            box.hidden = false;
+            box.innerHTML = `
+                <button type="button" class="achado-foto" data-row="${item.rowIndex}" aria-label="Ver detalhes: ${esc(item.nome)}">
+                    <img src="${esc(getItemPhotosList(item)[0])}" alt="" onerror="this.onerror=null; this.src=semFoto('ERRO')">
+                </button>
+                <div class="achado-info">
+                    <span class="achado-sel" id="achado-sel">🏆 ACHADO DA SEMANA</span>
+                    <h3 class="achado-nome">${esc(item.nome)}</h3>
+                    <span class="cat-tag" data-ico="${iconeDe(cat)}">${esc(cat)}</span>
+                    <div class="price" style="display:inline-block; font-size:18px;">R$ ${preco}</div>
+                    <div class="achado-acoes">
+                        <button type="button" class="btn-retro" data-a="ver">Ver detalhes</button>
+                        <button type="button" class="cart-btn${noCarrinho ? ' added' : ''}" data-a="cart" aria-label="${noCarrinho ? 'Remover' : 'Adicionar'} ${esc(item.nome)} ${noCarrinho ? 'do' : 'ao'} carrinho">${noCarrinho ? '✓ No Carrinho' : '🛒 Adicionar ao Carrinho'}</button>
+                    </div>
+                </div>`;
+        }
+        document.getElementById('achado-semana').addEventListener('click', e => {
+            if (!achadoItem) return;
+            if (e.target.closest('[data-a="cart"]')) toggleCart(achadoItem.rowIndex);
+            else if (e.target.closest('.achado-foto, [data-a="ver"]')) openModal(achadoItem);
+        });
+
         function initFeaturedItems(items) {
+            achadoItem = escolherAchado(items);
             if (featuredItems.length === 0) {
-                const available = items.filter(i => i.status !== "VENDIDO");
+                const available = items.filter(i => i.status !== "VENDIDO" && i !== achadoItem); // não repete o achado nos destaques
                 const shuffled = [...available].sort(() => 0.5 - Math.random());
                 featuredItems = shuffled.slice(0, 12);
             }
@@ -258,6 +296,7 @@
             featuredItems.forEach(item => {
                 grid.appendChild(createCardElement(item));
             });
+            renderAchado();
         }
 
         const normalizar = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -549,7 +588,7 @@
             if (!wasOpen) {
                 lastFocus = document.activeElement; lastRow = item.rowIndex;
                 // os itens da tela (na ordem da grade) viram a lista do "anterior / próximo"
-                navRows = [...document.querySelectorAll('.img-box[data-row]')].map(b => Number(b.dataset.row));
+                navRows = [...document.querySelectorAll('.achado-foto[data-row], .img-box[data-row]')].map(b => Number(b.dataset.row));
                 modal.querySelector('.jd-win').classList.remove('minimizada', 'maximizada');
             }
             const mesmoItem = wasOpen && modalRow === item.rowIndex; // ex.: clicou em "Adicionar ao Carrinho": mantém a foto
@@ -615,7 +654,7 @@
                 modal.classList.remove('fechando');
                 const alvo = (lastFocus && document.body.contains(lastFocus))
                     ? lastFocus
-                    : document.querySelector(`.img-box[data-row="${lastRow}"]`);
+                    : document.querySelector(`.achado-foto[data-row="${lastRow}"], .img-box[data-row="${lastRow}"]`);
                 if (alvo) alvo.focus();
             };
             if (matchMedia('(prefers-reduced-motion: reduce)').matches) return terminar();
@@ -661,7 +700,7 @@
                 if (p && p.status !== "VENDIDO") {
                     cart.push(p);
                     // a foto do cartão ainda existe aqui: a grade só é redesenhada logo abaixo
-                    avisarCarrinho('add', p, document.querySelector(`.img-box[data-row="${rowIndex}"] img`));
+                    avisarCarrinho('add', p, document.querySelector(`.achado-foto[data-row="${rowIndex}"] img, .img-box[data-row="${rowIndex}"] img`));
                 }
             }
 

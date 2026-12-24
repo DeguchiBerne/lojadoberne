@@ -81,3 +81,24 @@ html.abrindo body { visibility: hidden; animation: abertura-seguranca 0s 4s forw
 .theme-neon .aviso-loja { background: #0b0b1c; color: #00ffcc; border: 2px solid #00ffff; box-shadow: 0 0 14px #00ffff; font-family: 'Courier New', monospace; }
 @keyframes aviso-entra { from { opacity: 0; transform: translate(-50%, -12px); } }
 @media (prefers-reduced-motion: reduce) { .aviso-loja { animation: none; } }
+
+/* ---- Achado da semana (banner da home) ---- */
+.achado { display: flex; gap: 14px; align-items: center; margin: 0 0 18px; padding: 12px; }
+.achado[hidden] { display: none; }
+.achado-foto { flex: none; width: 150px; height: 150px; padding: 0; border: 0; overflow: hidden; cursor: pointer; background: #000; }
+.achado-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.achado-info { flex: 1; min-width: 0; }
+.achado-sel { display: inline-block; margin-bottom: 4px; padding: 3px 8px; font: bold 12px Tahoma, Arial, sans-serif; letter-spacing: 2px; }
+.achado-nome { margin: 4px 0 6px; font-size: 20px; line-height: 1.2; }
+.achado-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.achado .cart-btn { width: auto; padding: 8px 14px; font-size: 12px; }
+.achado .btn-retro { padding: 8px 14px; }
+.theme-win98 .achado { background: #ffffcc; color: #000; border: 2px solid; border-color: #fff #808080 #808080 #fff; box-shadow: 1px 1px 0 #000; }
+.theme-win98 .achado-sel { background: #000080; color: #fff; }
+.theme-neon .achado { background: #1e1e3f; border: 2px solid #ff007f; box-shadow: 0 0 14px rgba(255,0,127,.55); }
+.theme-neon .achado-sel { background: #e0006f; color: #fff; }
+.theme-neon .achado-nome { color: #00ffcc; }
+.theme-locadora .achado { background: #ffd400; color: #000; border: 3px solid #d0021b; box-shadow: 4px 4px 0 #000; }
+.theme-locadora .achado-sel { background: #d0021b; color: #fff; }
+.theme-locadora .achado .btn-retro { background: #0a1a8c; color: #fff; }
+@media (max-width: 700px) { .achado { flex-direction: column; align-items: stretch; } .achado-foto { width: 100%; height: 200px; } }
