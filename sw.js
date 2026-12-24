@@ -1,5 +1,5 @@
 // Rede primeiro, cache como reserva (funciona offline com o que já foi visto). Só mesma origem: a API e as fotos externas passam direto.
-const C = 'loja-v10';
+const C = 'loja-v11';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'style.css?v=2', 'favicon.jpg', 'berninho.css', 'loja.css', 'locadora.css', 'janela.css', 'loja.js', 'abertura.js', 'berninho.js', 'berninho-vendedor.webp']))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

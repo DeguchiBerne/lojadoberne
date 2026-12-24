@@ -96,7 +96,7 @@ const FALAS = {
     function menu() {
         falar(FALAS.menu, [
             ['Como compro?', () => mostrar(document.getElementById('floating-cart'), FALAS.comoComprar)],
-            ['Como busco?', () => mostrar(document.getElementById('busca-input'), 'Digite o nome, a categoria ou uma palavra da descrição. Pode escrever sem acento!')],
+            ['Como busco?', () => mostrar(document.getElementById('busca-input'), 'Digite o nome, a categoria ou uma palavra da descrição. Pode escrever sem acento! Logo abaixo dá para filtrar por preço.')],
             ['Quais categorias?', () => mostrar(document.getElementById('category-guide'), 'Toque em uma categoria para ver só aquele tipo de item. Dá para marcar mais de uma!')],
             ['Me surpreenda', surpreender],
             ['Ver meu carrinho', verCarrinho],

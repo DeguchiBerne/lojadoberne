@@ -111,3 +111,15 @@ html.abrindo body { visibility: hidden; animation: abertura-seguranca 0s 4s forw
 .theme-win98 .card .img-box .sold-badge { background: rgba(255,255,255,.9); color: #b00000; }
 .theme-neon .card .img-box .sold-badge { background: rgba(11,11,28,.9); color: #ff2d95; text-shadow: 0 0 8px #ff2d95; box-shadow: 0 0 12px #ff2d95, inset 0 0 0 2px transparent, inset 0 0 0 4px currentColor; }
 .theme-locadora .card .img-box .sold-badge { background: #ffd400; color: #000; border-color: #d0021b; box-shadow: 3px 3px 0 #000, inset 0 0 0 2px #ffd400, inset 0 0 0 4px #d0021b; }
+
+/* ---- Filtro de preço e contador de itens ---- */
+.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 0; font: bold 13px Tahoma, Arial, sans-serif; }
+.filtros input { width: 92px; box-sizing: border-box; padding: 8px; font: 16px Tahoma, Arial, sans-serif; }
+.filtros .btn-retro { padding: 8px 12px; }
+.filtros [hidden] { display: none; }
+.contador { margin: 6px 0 4px; font: bold 12px Tahoma, Arial, sans-serif; }
+.theme-win98 .filtros input { background: #fff; color: #000; border: 2px solid; border-color: #808080 #fff #fff #808080; box-shadow: inset 1px 1px 0 #000; }
+.theme-neon .filtros, .theme-neon .contador { font-family: 'Courier New', monospace; }
+.theme-neon .filtros input { background: #0b0b1c; color: #00ffcc; border: 2px solid #00ffff; font-family: 'Courier New', monospace; }
+.theme-locadora .filtros input { background: #000; color: #ffd400; border: 3px solid #ffd400; }
+.theme-locadora .contador { color: #ffd400; }

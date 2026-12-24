@@ -25,7 +25,7 @@
     <meta name="apple-mobile-web-app-title" content="Loja do Berne">
     <link rel="stylesheet" href="style.css?v=2">
     <link rel="stylesheet" href="berninho.css?v=2">
-    <link rel="stylesheet" href="loja.css?v=6">
+    <link rel="stylesheet" href="loja.css?v=7">
     <link rel="stylesheet" href="locadora.css?v=2">
     <link rel="stylesheet" href="janela.css?v=1">
 </head>
@@ -62,6 +62,16 @@
                 <label for="busca-input" class="sr-only">Buscar itens</label>
                 <input type="search" id="busca-input" placeholder="🔍 Buscar por nome, categoria ou descrição" autocomplete="off" enterkeyhint="search">
             </form>
+            <div class="filtros" role="group" aria-label="Filtrar por preço">
+                <span>💰 Preço:</span>
+                <label class="sr-only" for="preco-min">Preço mínimo, em reais</label>
+                R$ <input type="number" id="preco-min" min="0" step="any" inputmode="decimal" placeholder="mín">
+                <span>a</span>
+                <label class="sr-only" for="preco-max">Preço máximo, em reais</label>
+                R$ <input type="number" id="preco-max" min="0" step="any" inputmode="decimal" placeholder="máx">
+                <button type="button" class="btn-retro" id="preco-limpar" hidden>✕ Limpar preço</button>
+            </div>
+            <p class="contador" id="contador"></p>
 
             <h2 class="section-title">📂 Categorias</h2>
             <div class="cat-guide" id="category-guide" role="group" aria-label="Filtrar por categoria"></div>
@@ -152,6 +162,7 @@
         let isAllSelected = false;
         let selectedCategories = new Set();
         let currentPage = 1;
+        let precoMin = null, precoMax = null; // filtro de preço (null = sem limite)
         let searchTerm = '';  // busca normalizada (sem acento, minúscula)
         let searchRaw = '';   // o que a pessoa digitou, para mostrar no título
         const ITEMS_PER_PAGE = 12;
@@ -234,10 +245,23 @@
             buscaTimer = setTimeout(() => {
                 searchRaw = e.target.value.trim();
                 searchTerm = normalizar(searchRaw);
-                if (!searchTerm && !isAllSelected && selectedCategories.size === 0) showInitialFeaturedState();
+                if (!filtroAtivo() && !isAllSelected && selectedCategories.size === 0) showInitialFeaturedState();
                 else mostrarCatalogo();
             }, 150);
         });
+
+        // Filtro de preço: mínimo e máximo opcionais, valem junto com a busca e as categorias
+        let precoTimer;
+        const inMin = document.getElementById('preco-min'), inMax = document.getElementById('preco-max'), btnLimpar = document.getElementById('preco-limpar');
+        const lerPreco = el => { const n = parseFloat(el.value); return Number.isFinite(n) && n >= 0 ? n : null; };
+        function aplicarPreco() {
+            precoMin = lerPreco(inMin); precoMax = lerPreco(inMax);
+            btnLimpar.hidden = precoMin === null && precoMax === null;
+            if (!filtroAtivo() && !isAllSelected && selectedCategories.size === 0) showInitialFeaturedState();
+            else mostrarCatalogo();
+        }
+        [inMin, inMax].forEach(el => el.addEventListener('input', () => { clearTimeout(precoTimer); precoTimer = setTimeout(aplicarPreco, 300); }));
+        btnLimpar.onclick = () => { inMin.value = inMax.value = ''; aplicarPreco(); inMin.focus(); };
 
         // Reflete o estado dos botões de categoria para leitores de tela
         function syncPressed() {
@@ -306,10 +330,26 @@
             const texto = normalizar(`${i.nome} ${i.categoria || ''} ${i.descricao || ''}`);
             return searchTerm.split(/\s+/).every(p => texto.includes(p));
         }
+        const filtroAtivo = () => searchTerm || precoMin !== null || precoMax !== null;
+        function combinaComPreco(i) {
+            if (precoMin === null && precoMax === null) return true;
+            let lo = precoMin ?? 0, hi = precoMax ?? Infinity;
+            if (lo > hi) [lo, hi] = [hi, lo]; // mín maior que máx: troca os dois
+            const p = Number(i.preco) || 0;
+            return p >= lo && p <= hi;
+        }
+        function textoFaixa() {
+            if (precoMin === null && precoMax === null) return '';
+            const f = n => 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+            if (precoMin !== null && precoMax !== null) return `${f(Math.min(precoMin, precoMax))} a ${f(Math.max(precoMin, precoMax))}`;
+            return precoMin !== null ? `a partir de ${f(precoMin)}` : `até ${f(precoMax)}`;
+        }
         function tituloCatalogo() {
             const cats = !isAllSelected && selectedCategories.size ? Array.from(selectedCategories).join(', ') : '';
-            if (searchRaw) return `🔍 Busca "${searchRaw}"` + (cats ? ` em ${cats}` : '');
-            return isAllSelected ? '📦 Catálogo Completo (Todos os Itens)' : `📦 Catálogo: ${cats}`;
+            const base = searchRaw ? `🔍 Busca "${searchRaw}"` + (cats ? ` em ${cats}` : '')
+                : isAllSelected ? '📦 Catálogo Completo (Todos os Itens)'
+                : cats ? `📦 Catálogo: ${cats}` : '📦 Catálogo';
+            return base + (textoFaixa() ? ` · 💰 ${textoFaixa()}` : '');
         }
         function mostrarCatalogo() {
             document.getElementById('home-featured-section').style.display = 'none';
@@ -334,12 +374,16 @@
             });
 
             syncPressed();
-            if (searchTerm) { mostrarCatalogo(); return; } // com busca ativa e sem categoria, a busca vale para todos os itens
+            if (filtroAtivo()) { mostrarCatalogo(); return; } // com busca ou preço ativos e sem categoria, o filtro vale para todos os itens
             document.getElementById('home-featured-section').style.display = 'block';
             document.getElementById('main-catalog-title').style.display = 'none';
             document.getElementById('catalog-grid').style.display = 'none';
             document.getElementById('pagination-controls').style.display = 'none';
 
+            if (allProducts.length) {
+                const disp = allProducts.filter(i => i.status !== "VENDIDO").length;
+                document.getElementById('contador').textContent = `📦 ${allProducts.length} itens na loja · ${disp} à venda`;
+            }
             renderFeaturedGrid();
         }
 
@@ -433,7 +477,7 @@
 
         function renderCurrentCatalog() {
             let filtered = [];
-            if (isAllSelected || (searchTerm && selectedCategories.size === 0)) {
+            if (isAllSelected || (filtroAtivo() && selectedCategories.size === 0)) {
                 filtered = allProducts;
             } else if (selectedCategories.size > 0) {
                 filtered = allProducts.filter(i => selectedCategories.has(i.categoria || 'Geral'));
@@ -441,7 +485,7 @@
                 showInitialFeaturedState();
                 return;
             }
-            filtered = filtered.filter(combinaComBusca);
+            filtered = filtered.filter(combinaComBusca).filter(combinaComPreco);
             document.getElementById('main-catalog-title').innerText = tituloCatalogo();
 
             syncPressed();
@@ -453,6 +497,10 @@
             const start = (currentPage - 1) * ITEMS_PER_PAGE;
             const end = start + ITEMS_PER_PAGE;
             const paginatedItems = filtered.slice(start, end);
+            const n = filtered.length;
+            document.getElementById('contador').textContent = n === 0 ? '📦 Nenhum item encontrado'
+                : n <= ITEMS_PER_PAGE ? `📦 ${n} ${n === 1 ? 'item' : 'itens'}`
+                : `📦 Mostrando ${start + 1}–${start + paginatedItems.length} de ${n} itens`;
 
             const grid = document.getElementById('catalog-grid');
             grid.innerHTML = '';
@@ -460,7 +508,8 @@
             if (paginatedItems.length === 0) {
                 const aviso = document.createElement('p');
                 aviso.style.cssText = 'text-align:center; grid-column:1/-1;';
-                aviso.textContent = searchRaw ? `Nada encontrado para "${searchRaw}". Tente outra palavra.` : 'Nenhum item encontrado nesta seleção.';
+                aviso.textContent = searchRaw ? `Nada encontrado para "${searchRaw}"${textoFaixa() ? ' nessa faixa de preço' : ''}. Tente outra palavra.`
+                    : textoFaixa() ? 'Nenhum item nessa faixa de preço. Tente ampliar os valores.' : 'Nenhum item encontrado nesta seleção.';
                 grid.appendChild(aviso);
             } else {
                 paginatedItems.forEach(item => grid.appendChild(createCardElement(item)));
@@ -809,6 +858,6 @@
             if (/iPhone|iPad|iPod/.test(navigator.userAgent)) btn.hidden = false;
         })();
     </script>
-    <script src="berninho.js?v=2"></script>
+    <script src="berninho.js?v=3"></script>
 </body>
 </html>
