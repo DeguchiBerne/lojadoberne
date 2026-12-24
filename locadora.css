@@ -37,7 +37,6 @@ body.theme-locadora {
 .theme-locadora .card:hover { box-shadow: 0 0 14px #ffd400; }
 .theme-locadora .card::before { top: 5px; width: auto; height: auto; margin: 0; padding: 1px 8px; transform: translateX(-50%); border-radius: 2px; background: #ffd400; color: #000; box-shadow: none; font: bold 8px Arial, sans-serif; letter-spacing: 2px; content: '★ LOCADORA ★'; content: '★ LOCADORA ★' / ''; }
 .theme-locadora .img-box { border: 2px solid #000; outline: 1px solid #ffd400; }
-.theme-locadora .sold-badge { background-color: rgba(208,2,27,.78); color: #ffd400; }
 .theme-locadora .cat-tag { color: #000; background: #ffd400; border: 1px solid #000; }
 .theme-locadora .item-title { color: #fff; }
 .theme-locadora .card-footer { border-top: 2px dashed #ffd400; }
