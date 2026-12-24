@@ -24,6 +24,7 @@
     <meta name="apple-mobile-web-app-title" content="Loja do Berne">
     <link rel="stylesheet" href="style.css?v=2">
     <link rel="stylesheet" href="berninho.css">
+    <link rel="stylesheet" href="loja.css">
 </head>
 <body class="theme-win98" id="body-tag">
 
@@ -118,6 +119,7 @@
         </div>
     </div>
 
+    <script src="loja.js"></script>
     <script>
         const API_URL = "https://script.google.com/macros/s/AKfycbwv8m5xK7gjdRR6ZWyxqUBrz0fYYLn0pBvTbAjweUuDQl5y7qfk0vZltXQEgTLFUi-unA/exec";
         const WHATSAPP_NUMBER = "5541999378922";
@@ -248,6 +250,7 @@
             btnAll.type = 'button';
             btnAll.className = 'cat-checkbox-btn';
             btnAll.id = 'cat-all-btn';
+            btnAll.dataset.ico = '🗂️';
             btnAll.innerText = '[ TODOS OS ITENS ]';
             btnAll.onclick = () => toggleSelectAll();
             guide.appendChild(btnAll);
@@ -258,6 +261,7 @@
                 btn.type = 'button';
                 btn.className = 'cat-checkbox-btn';
                 btn.dataset.cat = cat;
+                btn.dataset.ico = iconeDe(cat);
                 btn.innerText = `+ ${cat}`;
                 btn.onclick = () => toggleCategory(cat, btn);
                 guide.appendChild(btn);
@@ -419,7 +423,7 @@
                     <img src="${esc(mainPhoto)}" alt="${esc(item.nome)}" loading="lazy" onerror="this.onerror=null; this.src=semFoto('ERRO')">
                 </div>
                 <div class="card-info">
-                    <span class="cat-tag">${esc(item.categoria || 'Geral')}</span>
+                    <span class="cat-tag" data-ico="${iconeDe(item.categoria || 'Geral')}">${esc(item.categoria || 'Geral')}</span>
                     <div class="item-title" title="${esc(item.nome)}">${esc(item.nome)}</div>
                 </div>
                 <div class="card-footer">
