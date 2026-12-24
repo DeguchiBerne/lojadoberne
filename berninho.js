@@ -127,6 +127,22 @@ const FALAS = {
     raiz.querySelector('.berninho-fechar').addEventListener('click', calar);
     raiz.addEventListener('keydown', e => { if (e.key === 'Escape' && !balao.hidden) calar(); });
 
+    // Comenta o carrinho, uma vez por sessão cada fala, sem interromper conversa nem modal aberto
+    function reagir(chave, msg) {
+        if (escondido() || !balao.hidden || document.getElementById('product-modal').style.display === 'flex') return;
+        try { if (sessionStorage.getItem('bn_' + chave)) return; sessionStorage.setItem('bn_' + chave, '1'); } catch (e) { /* sem armazenamento: comenta sempre */ }
+        setTimeout(() => { // espera a foto chegar ao carrinho
+            falar(msg, [['Ver carrinho', verCarrinho], ['Ok', calar]]);
+            setTimeout(() => { if (texto.textContent === msg) calar(); }, 7000);
+        }, 700);
+    }
+    document.addEventListener('carrinho', e => {
+        const { tipo } = e.detail;
+        if (tipo === 'add' && cart.length === 1) reagir('primeiro', 'Boa escolha! Seu primeiro item já está no carrinho.');
+        else if (tipo === 'add' && cart.length === 3) reagir('tres', 'Já são 3 itens! Quando quiser fechar, é só tocar no botão verde do carrinho.');
+        else if (tipo === 'remove' && cart.length === 0) reagir('vazio', 'Carrinho vazio de novo. Sem problema, a vitrine continua aqui!');
+    });
+
     let visto = '';
     try { visto = localStorage.getItem('berninhoVisto'); if (localStorage.getItem('berninhoEscondido')) raiz.classList.add('berninho-escondido'); } catch (e) { /* sem armazenamento: trata como primeira visita */ }
     pintarCorpo();
