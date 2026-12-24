@@ -1,0 +1,25 @@
+/* Berninho vendedor (berninho.js). Segue o tema da página: Win98 ou Neon. */
+.berninho { position: fixed; left: 8px; bottom: 0; z-index: 1500; display: flex; flex-direction: column; align-items: flex-start; pointer-events: none; font-family: var(--font-main, Tahoma, sans-serif); }
+.berninho > * { pointer-events: auto; }
+.berninho-corpo { display: block; padding: 0; background: none; border: 0; cursor: pointer; transform-origin: bottom center; }
+.berninho-corpo img { display: block; height: 170px; width: auto; animation: berninho-balanca 3.2s ease-in-out infinite; transform-origin: bottom center; }
+.berninho-falando .berninho-corpo img { animation: berninho-pula .55s ease-in-out 3; }
+.berninho-corpo:hover img { filter: drop-shadow(0 0 8px #ffd400); }
+.berninho-corpo:focus-visible { outline: 3px solid #ffd400; outline-offset: 2px; border-radius: 12px; }
+.berninho-balao { position: relative; width: min(300px, calc(100vw - 24px)); margin-bottom: 14px; padding: 12px 14px; font-size: 13px; line-height: 1.4; }
+.berninho-balao[hidden] { display: none; }
+.berninho-balao p { padding-right: 24px; margin: 0; }
+.berninho-balao::after { content: ''; position: absolute; left: 44px; bottom: -9px; width: 14px; height: 14px; background: inherit; border: inherit; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.theme-win98 .berninho-balao { background: #ffffe1; color: #000; border: 2px solid #000; box-shadow: 3px 3px 0 rgba(0,0,0,.4); }
+.theme-neon .berninho-balao { background: #15152b; color: #fff; border: 2px solid #00ffff; box-shadow: 0 0 12px #00ffff; }
+.berninho-opcoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.berninho-opcoes .btn-retro { font-size: 12px; padding: 6px 10px; color: #000; }
+.berninho-fechar { position: absolute; top: 2px; right: 2px; width: 32px; height: 32px; background: none; border: 0; font-size: 14px; color: inherit; cursor: pointer; }
+.berninho-escondido .berninho-corpo { height: 70px; overflow: hidden; }
+.berninho-escondido .berninho-corpo img { animation: none; }
+.berninho-alvo { outline: 4px solid #ffd400 !important; outline-offset: 4px; }
+@keyframes berninho-balanca { 50% { transform: rotate(2deg) scale(1.02, .98); } }
+@keyframes berninho-pula { 50% { transform: translateY(-10px); } }
+@media (max-width: 700px) { .berninho { bottom: 40px; } .berninho-corpo img { height: 120px; } .berninho-escondido { bottom: 40px; } }
+@media (prefers-reduced-motion: reduce) { .berninho-corpo img, .berninho-falando .berninho-corpo img { animation: none; } }
+@media print { .berninho { display: none; } }
