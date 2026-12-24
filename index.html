@@ -25,7 +25,7 @@
     <meta name="apple-mobile-web-app-title" content="Loja do Berne">
     <link rel="stylesheet" href="style.css?v=2">
     <link rel="stylesheet" href="berninho.css">
-    <link rel="stylesheet" href="loja.css">
+    <link rel="stylesheet" href="loja.css?v=3">
 </head>
 <body class="theme-win98" id="body-tag">
 
@@ -55,6 +55,11 @@
                     <button class="btn-retro" onclick="toggleTheme()">Mudar Tema (Win98 / Neon 90s)</button>
                 </div>
             </header>
+
+            <form class="busca" role="search" onsubmit="return false">
+                <label for="busca-input" class="sr-only">Buscar itens</label>
+                <input type="search" id="busca-input" placeholder="🔍 Buscar por nome, categoria ou descrição" autocomplete="off" enterkeyhint="search">
+            </form>
 
             <h2 class="section-title">📂 Categorias</h2>
             <div class="cat-guide" id="category-guide" role="group" aria-label="Filtrar por categoria"></div>
@@ -132,6 +137,8 @@
         let isAllSelected = false;
         let selectedCategories = new Set();
         let currentPage = 1;
+        let searchTerm = '';  // busca normalizada (sem acento, minúscula)
+        let searchRaw = '';   // o que a pessoa digitou, para mostrar no título
         const ITEMS_PER_PAGE = 12;
         let isCartMinimized = true;
         let lastFocus = null; // elemento a refocar ao fechar o modal
@@ -200,6 +207,17 @@
             }
         });
 
+        let buscaTimer;
+        document.getElementById('busca-input').addEventListener('input', e => {
+            clearTimeout(buscaTimer);
+            buscaTimer = setTimeout(() => {
+                searchRaw = e.target.value.trim();
+                searchTerm = normalizar(searchRaw);
+                if (!searchTerm && !isAllSelected && selectedCategories.size === 0) showInitialFeaturedState();
+                else mostrarCatalogo();
+            }, 150);
+        });
+
         // Reflete o estado dos botões de categoria para leitores de tela
         function syncPressed() {
             document.querySelectorAll('.cat-checkbox-btn').forEach(b =>
@@ -222,6 +240,27 @@
             });
         }
 
+        const normalizar = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        // Todas as palavras digitadas precisam aparecer no nome, na categoria ou na descrição
+        function combinaComBusca(i) {
+            if (!searchTerm) return true;
+            const texto = normalizar(`${i.nome} ${i.categoria || ''} ${i.descricao || ''}`);
+            return searchTerm.split(/\s+/).every(p => texto.includes(p));
+        }
+        function tituloCatalogo() {
+            const cats = !isAllSelected && selectedCategories.size ? Array.from(selectedCategories).join(', ') : '';
+            if (searchRaw) return `🔍 Busca "${searchRaw}"` + (cats ? ` em ${cats}` : '');
+            return isAllSelected ? '📦 Catálogo Completo (Todos os Itens)' : `📦 Catálogo: ${cats}`;
+        }
+        function mostrarCatalogo() {
+            document.getElementById('home-featured-section').style.display = 'none';
+            document.getElementById('main-catalog-title').style.display = 'block';
+            document.getElementById('catalog-grid').style.display = 'grid';
+            document.getElementById('pagination-controls').style.display = 'flex';
+            currentPage = 1;
+            renderCurrentCatalog();
+        }
+
         function showInitialFeaturedState() {
             isAllSelected = false;
             selectedCategories.clear();
@@ -236,6 +275,7 @@
             });
 
             syncPressed();
+            if (searchTerm) { mostrarCatalogo(); return; } // com busca ativa e sem categoria, a busca vale para todos os itens
             document.getElementById('home-featured-section').style.display = 'block';
             document.getElementById('main-catalog-title').style.display = 'none';
             document.getElementById('catalog-grid').style.display = 'none';
@@ -334,7 +374,7 @@
 
         function renderCurrentCatalog() {
             let filtered = [];
-            if (isAllSelected) {
+            if (isAllSelected || (searchTerm && selectedCategories.size === 0)) {
                 filtered = allProducts;
             } else if (selectedCategories.size > 0) {
                 filtered = allProducts.filter(i => selectedCategories.has(i.categoria || 'Geral'));
@@ -342,6 +382,8 @@
                 showInitialFeaturedState();
                 return;
             }
+            filtered = filtered.filter(combinaComBusca);
+            document.getElementById('main-catalog-title').innerText = tituloCatalogo();
 
             syncPressed();
             announce(`${filtered.length} ${filtered.length === 1 ? 'item' : 'itens'} no catálogo.`);
@@ -357,7 +399,10 @@
             grid.innerHTML = '';
 
             if (paginatedItems.length === 0) {
-                grid.innerHTML = '<p style="text-align:center; grid-column:1/-1;">Nenhum item encontrado nesta seleção.</p>';
+                const aviso = document.createElement('p');
+                aviso.style.cssText = 'text-align:center; grid-column:1/-1;';
+                aviso.textContent = searchRaw ? `Nada encontrado para "${searchRaw}". Tente outra palavra.` : 'Nenhum item encontrado nesta seleção.';
+                grid.appendChild(aviso);
             } else {
                 paginatedItems.forEach(item => grid.appendChild(createCardElement(item)));
             }

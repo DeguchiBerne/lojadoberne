@@ -65,3 +65,10 @@ html.abrindo body { visibility: hidden; animation: abertura-seguranca 0s 4s forw
 .abertura-neon .abertura-barra i { background: #ff007f; box-shadow: 0 0 10px #ff007f; }
 .abertura-neon .abertura-pular { background: transparent; color: #ffee00; border: 1px solid #ffee00; font-family: inherit; }
 @keyframes abertura-crt { 0% { clip-path: inset(49.5% 0 49.5% 0); filter: brightness(3); } 55% { clip-path: inset(49.5% 0 49.5% 0); filter: brightness(3); } 100% { clip-path: inset(0); filter: none; } }
+
+/* ---- Busca ---- */
+.busca { margin: 6px 0 4px; }
+.busca input { width: 100%; box-sizing: border-box; padding: 10px 12px; font: 16px Tahoma, Geneva, sans-serif; }
+.theme-win98 .busca input { background: #fff; color: #000; border: 2px solid; border-color: #808080 #fff #fff #808080; box-shadow: inset 1px 1px 0 #000; }
+.theme-neon .busca input { background: #0b0b1c; color: #00ffcc; border: 2px solid #00ffff; box-shadow: 0 0 10px rgba(0,255,255,.4); font-family: 'Courier New', monospace; }
+.theme-neon .busca input::placeholder { color: #7fd; opacity: .8; }
