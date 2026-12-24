@@ -486,6 +486,8 @@
                 return;
             }
             filtered = filtered.filter(combinaComBusca).filter(combinaComPreco);
+            // vendidos vão para o fim (a ordem dentro de cada grupo continua a da planilha)
+            filtered = [...filtered.filter(i => i.status !== "VENDIDO"), ...filtered.filter(i => i.status === "VENDIDO")];
             document.getElementById('main-catalog-title').innerText = tituloCatalogo();
 
             syncPressed();
