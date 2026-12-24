@@ -17,6 +17,11 @@
     <meta name="twitter:card" content="summary">
     <!-- Favicon -->
     <link rel="icon" type="image/jpeg" href="favicon.jpg">
+    <link rel="apple-touch-icon" href="favicon.jpg">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Loja do Berne">
     <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body class="theme-win98" id="body-tag">
@@ -595,6 +600,26 @@
             msg += `\n*Total de Itens:* ${cart.length}\n*Valor Total:* R$ ${total.toFixed(2).replace('.', ',')}\n\nPodemos fechar a negociação?`;
             window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
         }
+        // Instalação como app (PWA): Android/Chrome mostra o botão; iPhone precisa do menu Compartilhar.
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+        (function () {
+            const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+            if (standalone) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.hidden = true;
+            btn.textContent = '📲 Instalar app';
+            btn.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;padding:8px 12px;font:bold 14px sans-serif;background:#c0c0c0;color:#000;border:2px outset #fff;cursor:pointer';
+            document.body.appendChild(btn);
+            let ev = null;
+            addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; btn.hidden = false; });
+            btn.addEventListener('click', async () => {
+                if (ev) { ev.prompt(); await ev.userChoice; ev = null; btn.hidden = true; }
+                else alert('Toque em Compartilhar e depois em "Adicionar à Tela de Início".');
+            });
+            addEventListener('appinstalled', () => { btn.hidden = true; });
+            if (/iPhone|iPad|iPod/.test(navigator.userAgent)) btn.hidden = false;
+        })();
     </script>
 </body>
 </html>
