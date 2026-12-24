@@ -1,0 +1,47 @@
+/* Etapa 5: o modal do item como janela (animação, minimizar/maximizar, zoom, setas, barra de status). Carrega depois do locadora.css; o admin não usa. */
+.jd-win { display: flex; flex-direction: column; max-height: calc(100vh - 30px); transition: max-width .2s; animation: jd-abre .22s cubic-bezier(.2,.9,.3,1.2); }
+.jd-win .modal-body { flex: 1; min-height: 0; max-height: none; overflow-x: hidden; }
+.modal-overlay.fechando { opacity: 0; transition: opacity .16s; }
+.modal-overlay.fechando .jd-win { animation: jd-fecha .16s ease-in forwards; }
+@keyframes jd-abre { from { opacity: 0; transform: scale(.82); } }
+@keyframes jd-fecha { to { opacity: 0; transform: scale(.9); } }
+@media (prefers-reduced-motion: reduce) { .jd-win, .modal-overlay.fechando .jd-win { animation: none; } .modal-overlay.fechando { transition: none; } }
+
+.jd-btns { display: flex; gap: 3px; }
+.jd-btns button { width: 28px; height: 24px; padding: 0; font: bold 12px/1 Arial, sans-serif; cursor: pointer; background: #c0c0c0; color: #000; border: 2px solid; border-color: #fff #080808 #080808 #fff; }
+.jd-btns button:active { border-color: #080808 #fff #fff #080808; }
+
+.jd-win.minimizada .modal-body, .jd-win.minimizada .jd-status { display: none; }
+.jd-win.maximizada { max-width: none !important; width: 100%; height: calc(100vh - 30px); }
+.jd-win.maximizada .modal-body { display: flex; flex-direction: column; }
+.jd-win.maximizada .gallery-main-box { height: auto; max-height: none; flex: 1; min-height: 240px; }
+
+.jd-foto { position: relative; overflow: hidden; cursor: zoom-in; }
+.jd-foto.zoom { cursor: zoom-out; touch-action: none; }
+.jd-foto img { transition: transform .15s; user-select: none; -webkit-user-drag: none; }
+.jd-foto.zoom img { transform: scale(2.2); transform-origin: var(--zx, 50%) var(--zy, 50%); transition: none; }
+.jd-seta { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 40px; height: 56px; font: bold 22px Arial, sans-serif; cursor: pointer; background: rgba(0,0,0,.55); color: #fff; border: 1px solid #fff; }
+.jd-seta.ant { left: 6px; } .jd-seta.prox { right: 6px; }
+.jd-foto.zoom .jd-seta { display: none; }
+.jd-zoom { position: absolute; left: 6px; bottom: 6px; z-index: 2; min-height: 32px; padding: 2px 10px; font: bold 12px Arial, sans-serif; cursor: pointer; background: rgba(0,0,0,.7); color: #fff; border: 1px solid #fff; }
+.jd-nav { display: flex; gap: 8px; justify-content: space-between; margin: 12px 0 0; }
+.jd-nav .btn-retro { color: #000; }
+.jd-nav[hidden], .jd-seta[hidden] { display: none; }
+.jd-status { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 3px 8px; font: 11px Tahoma, Arial, sans-serif; }
+@media (max-width: 700px) { .jd-dica { display: none; } .jd-status { font-size: 12px; } }
+
+/* Win98: barra de status afundada */
+.theme-win98 .jd-status { background: #c0c0c0; color: #000; border-top: 2px solid #fff; margin: 0 4px 4px; }
+.theme-win98 .jd-status span { border: 1px solid; border-color: #808080 #fff #fff #808080; padding: 1px 6px; }
+/* Neon: moldura brilhante e barra de terminal */
+.theme-neon .jd-win { box-shadow: 0 0 28px #00ffff, 0 0 60px rgba(0,255,255,.25); }
+.theme-neon .jd-status { background: #000; color: #00ffcc; border-top: 1px solid #00ffff; font-family: "Courier New", monospace; }
+.theme-neon .jd-btns button { background: #15152b; color: #00ffcc; border: 1px solid #00ffcc; }
+.theme-neon .jd-nav .btn-retro { color: #fff; }
+/* Locadora: título de fita e rodapé de videocassete */
+.theme-locadora .jd-win { box-shadow: 0 0 0 3px #d0021b, 8px 8px 0 3px rgba(0,0,0,.6); }
+.theme-locadora .jd-status { background: #000; color: #ffd400; border-top: 3px solid #d0021b; font: bold 12px "Courier New", monospace; letter-spacing: 1px; }
+.theme-locadora .jd-status span:first-child::before { content: '▶ PLAY  '; content: '▶ PLAY  ' / ''; color: #fff; }
+.theme-locadora .jd-btns button { background: #ffd400; border: 2px solid #000; }
+.theme-locadora .modal-titlebar { border-bottom: 3px solid #ffd400; }
+.theme-locadora .jd-nav .btn-retro { color: #fff; }

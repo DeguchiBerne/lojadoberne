@@ -27,6 +27,7 @@
     <link rel="stylesheet" href="berninho.css?v=2">
     <link rel="stylesheet" href="loja.css?v=4">
     <link rel="stylesheet" href="locadora.css?v=1">
+    <link rel="stylesheet" href="janela.css?v=1">
 </head>
 <body class="theme-win98" id="body-tag">
 
@@ -86,14 +87,21 @@
 
     <!-- Modal com Galeria Ampliada em 20% e clique fora para fechar -->
     <div class="modal-overlay" id="product-modal" onclick="if(event.target === this) closeModal()">
-        <div class="modal-window" style="max-width: 850px;" role="dialog" aria-modal="true" aria-labelledby="modal-item-title">
+        <div class="modal-window jd-win" style="max-width: 850px;" role="dialog" aria-modal="true" aria-labelledby="modal-item-title">
             <div class="modal-titlebar">
                 <span id="modal-item-title">Detalhes do Item</span>
-                <button class="close-modal-btn" onclick="closeModal()" aria-label="Fechar">X</button>
+                <span class="jd-btns">
+                    <button type="button" id="modal-min" aria-label="Minimizar janela" aria-pressed="false" title="Minimizar">_</button>
+                    <button type="button" id="modal-max" aria-label="Maximizar janela" aria-pressed="false" title="Maximizar">□</button>
+                    <button type="button" class="close-modal-btn" onclick="closeModal()" aria-label="Fechar (Esc)" title="Fechar (Esc)">✕</button>
+                </span>
             </div>
             <div class="modal-body">
-                <div class="gallery-main-box">
+                <div class="gallery-main-box jd-foto" id="modal-foto">
+                    <button type="button" class="jd-seta ant" id="modal-foto-ant" aria-label="Foto anterior">◀</button>
                     <img id="modal-main-img" src="" alt="Imagem Ampliada">
+                    <button type="button" class="jd-seta prox" id="modal-foto-prox" aria-label="Próxima foto">▶</button>
+                    <button type="button" class="jd-zoom" id="modal-zoom-btn" aria-pressed="false">🔍 Ampliar</button>
                 </div>
                 <div class="gallery-thumbs" id="modal-thumbs"></div>
                 <div style="margin-bottom: 10px;">
@@ -103,7 +111,12 @@
                 </div>
                 <div style="border-top: 1px dotted #888; padding-top: 10px; margin-bottom: 15px;" id="modal-item-desc"></div>
                 <button id="modal-cart-btn" class="cart-btn" style="padding: 10px; font-size: 13px;">🛒 Adicionar ao Carrinho</button>
+                <div class="jd-nav" id="modal-nav" hidden>
+                    <button type="button" class="btn-retro" id="modal-item-ant">◀ Item anterior</button>
+                    <button type="button" class="btn-retro" id="modal-item-prox">Próximo item ▶</button>
+                </div>
             </div>
+            <div class="jd-status"><span id="modal-status" aria-live="polite"></span><span class="jd-dica">← → foto · PgUp/PgDn item · Esc fecha</span></div>
         </div>
     </div>
 
@@ -196,12 +209,18 @@
         // Fecha também ao pressionar a tecla ESC
         window.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') closeModal();
+            else if (modalAberto() && !e.altKey && !e.ctrlKey && !e.metaKey) {
+                if (e.key === 'ArrowLeft') trocarFotoModal(-1);
+                else if (e.key === 'ArrowRight') trocarFotoModal(1);
+                else if (e.key === 'PageUp') { e.preventDefault(); trocarItemModal(-1); }
+                else if (e.key === 'PageDown') { e.preventDefault(); trocarItemModal(1); }
+            }
 
             // Mantém o Tab dentro do modal enquanto ele está aberto
             if (e.key === 'Tab') {
                 const modal = document.getElementById('product-modal');
                 if (modal.style.display !== 'flex') return;
-                const f = [...modal.querySelectorAll('button, [tabindex="0"]')].filter(x => !x.disabled);
+                const f = [...modal.querySelectorAll('button, [tabindex="0"]')].filter(x => !x.disabled && x.getClientRects().length);
                 const first = f[0], last = f[f.length - 1];
                 if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
                 else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
@@ -494,10 +513,47 @@
             return card;
         }
 
+        // ---- Modal do item (janela) ----
+        let modalFotos = [], modalF = 0, modalRow = null, navRows = [], fechandoTimer = null;
+        const modalAberto = () => { const m = document.getElementById('product-modal'); return m.style.display === 'flex' && !m.classList.contains('fechando'); };
+
+        function mostrarFotoModal(i) {
+            const n = modalFotos.length;
+            modalF = ((i % n) + n) % n;
+            document.getElementById('modal-main-img').src = modalFotos[modalF];
+            document.querySelectorAll('#modal-thumbs .gallery-thumb').forEach((t, k) => t.classList.toggle('active', k === modalF));
+            definirZoom(false);
+            const pos = navRows.indexOf(modalRow);
+            const foto = `foto ${modalF + 1} de ${n}`;
+            document.getElementById('modal-status').textContent = (pos > -1 && navRows.length > 1)
+                ? `Item ${pos + 1} de ${navRows.length} · ${foto}` : 'F' + foto.slice(1);
+        }
+        function definirZoom(on) {
+            document.getElementById('modal-foto').classList.toggle('zoom', on);
+            const b = document.getElementById('modal-zoom-btn');
+            b.setAttribute('aria-pressed', on);
+            b.textContent = on ? '🔍 Reduzir' : '🔍 Ampliar';
+        }
+        function trocarFotoModal(d) { if (modalFotos.length > 1) mostrarFotoModal(modalF + d); }
+        function trocarItemModal(d) {
+            const pos = navRows.indexOf(modalRow);
+            if (pos < 0 || navRows.length < 2) return;
+            const p = allProducts.find(x => x.rowIndex === navRows[(pos + d + navRows.length) % navRows.length]);
+            if (p) openModal(p);
+        }
+
         function openModal(item) {
             const modal = document.getElementById('product-modal');
-            const wasOpen = modal.style.display === 'flex'; // openModal também é chamado para re-renderizar
-            if (!wasOpen) { lastFocus = document.activeElement; lastRow = item.rowIndex; }
+            if (modal.classList.contains('fechando')) { clearTimeout(fechandoTimer); modal.classList.remove('fechando'); }
+            const wasOpen = modal.style.display === 'flex'; // openModal também é chamado para re-renderizar e para trocar de item
+            if (!wasOpen) {
+                lastFocus = document.activeElement; lastRow = item.rowIndex;
+                // os itens da tela (na ordem da grade) viram a lista do "anterior / próximo"
+                navRows = [...document.querySelectorAll('.img-box[data-row]')].map(b => Number(b.dataset.row));
+                modal.querySelector('.jd-win').classList.remove('minimizada', 'maximizada');
+            }
+            const mesmoItem = wasOpen && modalRow === item.rowIndex; // ex.: clicou em "Adicionar ao Carrinho": mantém a foto
+            modalRow = item.rowIndex;
             document.getElementById('modal-item-title').innerText = `Visualizador: ${item.nome}`;
             document.getElementById('modal-item-name').innerText = item.nome;
             document.getElementById('modal-item-cat').innerText = item.categoria || 'Geral';
@@ -509,29 +565,28 @@
             thumbsContainer.innerHTML = '';
 
             const photos = getItemPhotosList(item);
-            mainImg.src = photos[0];
+            modalFotos = photos;
             mainImg.alt = `Foto ampliada de ${item.nome}`;
             mainImg.onerror = function() { this.onerror=null; this.src = semFoto('ERRO'); };
 
             photos.forEach((link, idx) => {
                 const thumb = document.createElement('img');
-                thumb.className = `gallery-thumb ${idx === 0 ? 'active' : ''}`;
+                thumb.className = 'gallery-thumb';
                 thumb.src = link;
                 thumb.alt = '';
                 thumb.tabIndex = 0;
                 thumb.setAttribute('role', 'button');
                 thumb.setAttribute('aria-label', `Mostrar foto ${idx + 1} de ${photos.length}`);
                 thumb.onerror = function() { this.onerror=null; this.src = semFoto('ERRO'); };
-                thumb.onclick = () => {
-                    mainImg.src = link;
-                    document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
-                    thumb.classList.add('active');
-                };
+                thumb.onclick = () => mostrarFotoModal(idx);
                 thumb.addEventListener('keydown', e => {
                     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); thumb.click(); }
                 });
                 thumbsContainer.appendChild(thumb);
             });
+            document.getElementById('modal-foto-ant').hidden = document.getElementById('modal-foto-prox').hidden = photos.length < 2;
+            document.getElementById('modal-nav').hidden = !(navRows.length > 1 && navRows.includes(item.rowIndex));
+            mostrarFotoModal(mesmoItem ? Math.min(modalF, photos.length - 1) : 0);
 
             const cartBtn = document.getElementById('modal-cart-btn');
             const inCart = cart.some(c => c.rowIndex === item.rowIndex);
@@ -554,13 +609,47 @@
 
         function closeModal() {
             const modal = document.getElementById('product-modal');
-            if (modal.style.display !== 'flex') return;
-            modal.style.display = 'none';
-            const alvo = (lastFocus && document.body.contains(lastFocus))
-                ? lastFocus
-                : document.querySelector(`.img-box[data-row="${lastRow}"]`);
-            if (alvo) alvo.focus();
+            if (modal.style.display !== 'flex' || modal.classList.contains('fechando')) return;
+            const terminar = () => {
+                modal.style.display = 'none';
+                modal.classList.remove('fechando');
+                const alvo = (lastFocus && document.body.contains(lastFocus))
+                    ? lastFocus
+                    : document.querySelector(`.img-box[data-row="${lastRow}"]`);
+                if (alvo) alvo.focus();
+            };
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) return terminar();
+            modal.classList.add('fechando');
+            fechandoTimer = setTimeout(terminar, 160);
         }
+
+        // Botões da barra de título, zoom e "item anterior / próximo"
+        (function () {
+            const win = document.querySelector('#product-modal .jd-win');
+            const alternar = (btn, classe, outra, outroBtn) => {
+                const on = win.classList.toggle(classe);
+                win.classList.remove(outra);
+                btn.setAttribute('aria-pressed', on);
+                outroBtn.setAttribute('aria-pressed', 'false');
+            };
+            const bMin = document.getElementById('modal-min'), bMax = document.getElementById('modal-max');
+            bMin.onclick = () => alternar(bMin, 'minimizada', 'maximizada', bMax);
+            bMax.onclick = () => alternar(bMax, 'maximizada', 'minimizada', bMin);
+            document.getElementById('modal-foto-ant').onclick = e => { e.stopPropagation(); trocarFotoModal(-1); };
+            document.getElementById('modal-foto-prox').onclick = e => { e.stopPropagation(); trocarFotoModal(1); };
+            document.getElementById('modal-item-ant').onclick = () => trocarItemModal(-1);
+            document.getElementById('modal-item-prox').onclick = () => trocarItemModal(1);
+            const foto = document.getElementById('modal-foto');
+            const origem = e => {
+                const r = foto.getBoundingClientRect();
+                foto.style.setProperty('--zx', ((e.clientX - r.left) / r.width * 100) + '%');
+                foto.style.setProperty('--zy', ((e.clientY - r.top) / r.height * 100) + '%');
+            };
+            const alternarZoom = e => { const on = !foto.classList.contains('zoom'); definirZoom(on); if (on && e) origem(e); };
+            document.getElementById('modal-zoom-btn').onclick = e => { e.stopPropagation(); alternarZoom(null); };
+            foto.addEventListener('click', e => { if (!e.target.closest('button')) alternarZoom(e); });
+            foto.addEventListener('pointermove', e => { if (foto.classList.contains('zoom')) origem(e); });
+        })();
 
         function toggleCart(rowIndex) {
             const idx = cart.findIndex(i => i.rowIndex === rowIndex);
