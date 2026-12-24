@@ -1,0 +1,77 @@
+/* Tema "Locadora 90" (body.theme-locadora): locadora de vídeo dos anos 90, azul + amarelo + vermelho, cartões como fitas VHS. O admin não usa. */
+body.theme-locadora {
+    --bg-main: #0a1a8c;
+    --bg-pattern: repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 14px, transparent 14px 28px);
+    --panel-bg: #0a1250;
+    --text-color: #fff;
+    --font-main: Arial, Helvetica, sans-serif;
+    --border-outer: 4px solid #ffd400;
+    --border-colors-outer: #ffd400;
+    --card-bg: #15151d;
+    --cat-bg: rgba(0,0,0,.35);
+    --cat-border: 2px solid #ffd400;
+    --btn-bg: #d0021b;
+    --btn-border: 2px solid #ffd400;
+    --btn-border-c: #ffd400;
+}
+.theme-locadora .window-frame { box-shadow: 0 0 0 3px #d0021b, 6px 6px 0 3px rgba(0,0,0,.5); padding: 16px; }
+.theme-locadora .titlebar { display: none; }
+.theme-locadora .content-area { padding: 0; border: none; background: transparent; }
+.theme-locadora .marquee-box { background: #ffd400; border: 2px solid #000; color: #000; }
+.theme-locadora header { border-color: #ffd400; }
+.theme-locadora h1 { font-family: Impact, Charcoal, sans-serif; color: #ffd400; text-shadow: 4px 4px 0 #d0021b; }
+.theme-locadora .counter-badge { background: #000; color: #ff3b30; border: 3px inset #555; font-family: "Courier New", monospace; }
+.theme-locadora .btn-retro { color: #fff; box-shadow: 2px 2px 0 #000; }
+.theme-locadora .section-title { color: #ffd400; border-bottom: 3px double #d0021b; }
+.theme-locadora .section-title::before { content: '▶ '; content: '▶ ' / ''; color: #d0021b; }
+
+/* Categorias: etiquetas de prateleira */
+.theme-locadora .cat-checkbox-btn { background: #0a1a8c; border: 2px solid #ffd400; border-radius: 3px; color: #fff; box-shadow: 2px 2px 0 #000; }
+.theme-locadora .cat-checkbox-btn::before { display: grid; place-items: center; width: 44px; height: 34px; font-size: 22px; background: #000; border: 1px solid #ffd400; }
+.theme-locadora .cat-checkbox-btn:hover { background: #1630c8; }
+.theme-locadora .cat-checkbox-btn.selected { background: #ffd400; color: #000; border-color: #d0021b; }
+.theme-locadora .cat-checkbox-btn.selected::before { border-color: #000; }
+
+/* Cartões: caixa de fita VHS (lombada vermelha, etiqueta amarela no lugar do furo) */
+.theme-locadora .card { border: 2px solid #ffd400; border-left: 10px solid #d0021b; box-shadow: 3px 3px 0 #000; }
+.theme-locadora .card:hover { box-shadow: 0 0 14px #ffd400; }
+.theme-locadora .card::before { top: 5px; width: auto; height: auto; margin: 0; padding: 1px 8px; transform: translateX(-50%); border-radius: 2px; background: #ffd400; color: #000; box-shadow: none; font: bold 8px Arial, sans-serif; letter-spacing: 2px; content: '★ LOCADORA ★'; content: '★ LOCADORA ★' / ''; }
+.theme-locadora .img-box { border: 2px solid #000; outline: 1px solid #ffd400; }
+.theme-locadora .sold-badge { background-color: rgba(208,2,27,.78); color: #ffd400; }
+.theme-locadora .cat-tag { color: #000; background: #ffd400; border: 1px solid #000; }
+.theme-locadora .item-title { color: #fff; }
+.theme-locadora .card-footer { border-top: 2px dashed #ffd400; }
+.theme-locadora .price { color: #000; background: #ffd400; border: 2px solid #000; border-radius: 3px; }
+.theme-locadora .cart-btn { background: #d0021b; color: #fff; border: 2px solid #ffd400; }
+.theme-locadora .cart-btn.added { background: #0a7a30; color: #fff; }
+.theme-locadora .page-btn { background: #0a1a8c; color: #fff; border: 2px solid #ffd400; }
+.theme-locadora .page-btn.active { background: #ffd400; color: #000; }
+
+/* Modal, carrinho, busca, avisos */
+.theme-locadora .modal-titlebar { background: #d0021b; }
+.theme-locadora .modal-body { background: #0a1250; color: #fff; }
+.theme-locadora .floating-cart { background: #0a1250; border: 3px solid #ffd400; box-shadow: 4px 4px 0 #000; }
+.theme-locadora .fc-header { background: #d0021b; color: #fff; border-bottom: 2px solid #ffd400; }
+.theme-locadora .fc-body { background: #fff; color: #000; }
+.theme-locadora .fc-footer { border-top: 2px solid #ffd400; color: #fff; }
+.theme-locadora .wpp-btn { background: #25d366; color: #000; border: 2px solid #fff; }
+.theme-locadora .busca input { background: #000; color: #ffd400; border: 3px solid #ffd400; font-family: Arial, Helvetica, sans-serif; }
+.theme-locadora .busca input::placeholder { color: #ffe680; opacity: .85; }
+.theme-locadora .aviso-loja { background: #ffd400; color: #000; border: 3px solid #d0021b; box-shadow: 3px 3px 0 #000; font-family: Arial, Helvetica, sans-serif; }
+.theme-locadora .berninho-balao { background: #fff6b0; color: #000; border: 3px solid #d0021b; box-shadow: 3px 3px 0 #000; }
+.theme-locadora .berninho-opcoes .btn-retro { background: #ffd400; border-color: #000; }
+
+/* Abertura: tela azul de videocassete ("PLAY ▶") com faixa de tracking */
+.abertura-locadora { background: #0a1a8c; color: #fff; font-family: Arial, Helvetica, sans-serif; overflow: hidden; animation: abertura-tracking .6s steps(6) 1; }
+.abertura-locadora::before { content: ''; position: absolute; left: 0; right: 0; height: 36px; top: -40px; background: rgba(255,255,255,.22); filter: blur(2px); animation: abertura-faixa 1.6s linear infinite; pointer-events: none; }
+.abertura-locadora::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px); }
+.abertura-locadora .abertura-titulo { font: bold 22px "Courier New", monospace; letter-spacing: 3px; text-shadow: 2px 2px 0 #000; margin-bottom: 6px; }
+.abertura-locadora .abertura-corpo { text-align: center; }
+.abertura-locadora h1 { font-family: Impact, Charcoal, sans-serif; font-size: 30px; letter-spacing: 3px; color: #ffd400; text-shadow: 3px 3px 0 #d0021b; }
+.abertura-locadora .abertura-linhas { text-align: left; font: 13px "Courier New", monospace; text-shadow: 1px 1px 0 #000; }
+.abertura-locadora .abertura-barra { border: 3px solid #ffd400; background: #000; }
+.abertura-locadora .abertura-barra i { background: #d0021b; }
+.abertura-locadora .abertura-pular { background: #ffd400; color: #000; border: 2px solid #000; font-family: Arial, Helvetica, sans-serif; }
+@keyframes abertura-faixa { to { top: 100%; } }
+@keyframes abertura-tracking { 0% { transform: translateX(-12px); filter: contrast(2) brightness(1.4); } 50% { transform: translateX(8px); } 100% { transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .abertura-locadora, .abertura-locadora::before { animation: none; } }

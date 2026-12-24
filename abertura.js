@@ -5,7 +5,7 @@
     try { sessionStorage.setItem('abriu', '1'); } catch (e) { /* sem armazenamento: abre de novo na próxima visita */ }
 
     let tema = 'win98';
-    try { if (localStorage.getItem('berne_theme') === 'theme-neon') tema = 'neon'; } catch (e) { /* usa o padrão */ }
+    try { const t = localStorage.getItem('berne_theme'); if (t === 'theme-neon') tema = 'neon'; else if (t === 'theme-locadora') tema = 'locadora'; } catch (e) { /* usa o padrão */ }
 
     const tela = document.createElement('div');
     tela.className = 'abertura abertura-' + tema;
@@ -14,7 +14,7 @@
     tela.setAttribute('aria-label', 'Abrindo a Loja do Berne');
     tela.innerHTML = `
         <div class="abertura-janela">
-            <div class="abertura-titulo">${tema === 'neon' ? '*** INICIANDO ***' : 'Iniciando Loja do Berne'}</div>
+            <div class="abertura-titulo">${{ neon: '*** INICIANDO ***', locadora: '▶ PLAY' }[tema] || 'Iniciando Loja do Berne'}</div>
             <div class="abertura-corpo">
                 <img src="berninho-vendedor.webp" alt="">
                 <h1>LOJA DO BERNE</h1>
